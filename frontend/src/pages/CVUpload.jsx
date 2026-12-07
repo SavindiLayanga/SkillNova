@@ -10,6 +10,7 @@ import clsx from "../utils/clsx.js";
 import { archiveActiveAnalysis, updateAnalysis } from "../services/cvAnalysisService.js";
 import CVVerificationForm from "../components/CVVerificationForm.jsx";
 import useAuth from "../hooks/useAuth.js";
+import { useAlert } from "../context/AlertContext.jsx";
 
 const checklist = [
   "Personal information detected",
@@ -21,6 +22,7 @@ const checklist = [
 export default function CVUpload() {
   const fileInputRef = useRef(null);
   const { getToken } = useAuth();
+  const { showSuccess, showError, showWarning } = useAlert();
   const { analysis, fileName, fileUrl, hasAnalysis, resetAnalysis, startAnalysis, startManualAnalysis, updateLocalAnalysis, status, error } =
     useCVAnalysis();
   
@@ -52,13 +54,15 @@ export default function CVUpload() {
       resetAnalysis();
       setShowConfirmModal(false);
       setToastMessage("CV archived successfully. Ready for a new upload.");
-      setTimeout(() => setToastMessage(""), 3000);
+      showSuccess("CV archived successfully. Ready for a new upload.");
+      setTimeout(() => setToastMessage(""), 10000);
     } catch (err) {
       console.error("Failed to archive analysis:", err);
       setToastMessage("Error archiving analysis, but you can still upload a new one.");
+      showWarning("Error archiving analysis, but you can still upload a new one.");
       resetAnalysis();
       setShowConfirmModal(false);
-      setTimeout(() => setToastMessage(""), 3000);
+      setTimeout(() => setToastMessage(""), 10000);
     }
   }
 
@@ -92,10 +96,12 @@ export default function CVUpload() {
       const token = await getToken();
       if (!token) {
         setToastMessage("You must be logged in to save.");
+        showError("You must be logged in to save.");
         return;
       }
       if (!analysis || !analysis._id) {
         setToastMessage("No active analysis found to update.");
+        showWarning("No active analysis found to update.");
         return;
       }
 
@@ -103,11 +109,13 @@ export default function CVUpload() {
       updateLocalAnalysis(verifiedData);
       
       setToastMessage("CV profile updated successfully!");
-      setTimeout(() => setToastMessage(""), 3000);
+      showSuccess("CV profile updated successfully!");
+      setTimeout(() => setToastMessage(""), 10000);
     } catch (err) {
       console.error("Failed to update analysis:", err);
       setToastMessage("Failed to save changes. Please try again.");
-      setTimeout(() => setToastMessage(""), 3000);
+      showError("Failed to save changes. Please try again.");
+      setTimeout(() => setToastMessage(""), 10000);
     }
   };
 

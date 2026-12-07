@@ -2,12 +2,10 @@ import express from 'express';
 import { verifyAuth } from '../middleware/auth.js';
 import { require2FA } from '../middleware/require2FA.js';
 import { evaluateJobReadiness } from '../services/jobReadinessService.js';
-import { generateCertificate } from '../services/certificateService.js';
 import {
-  findAndIntroduceCandidate,
+  ensureReadyCertificateAndAutoApply,
   generateApplicationPreview,
-  sendCandidateApplication,
-  getCandidateDetails
+  sendCandidateApplication
 } from '../services/employerIntroService.js';
 import { JobReadiness } from '../models/JobReadiness.js';
 import { Certificate } from '../models/Certificate.js';
@@ -29,25 +27,12 @@ router.get('/', verifyAuth, require2FA, async (req, res) => {
 router.post('/evaluate', verifyAuth, require2FA, async (req, res) => {
   try {
     const readiness = await evaluateJobReadiness(req.user.uid);
-    
-    // If just became job ready, generate certificate
+
+    // If job ready, ensure certificate is issued and auto-apply to top 3 matching jobs
     if (readiness.isJobReady) {
-       let cert = await Certificate.findOne({ userId: req.user.uid });
-       if (!cert) {
-          const candidate = await getCandidateDetails(req.user.uid);
-          const skillsToCertify = candidate.verifiedSkills.length > 0
-            ? candidate.verifiedSkills.slice(0, 6)
-            : ["Full-Stack Development", "Problem Solving", "Modern Technologies"];
-            
-          cert = await generateCertificate(req.user.uid, readiness.targetRole, readiness.score, skillsToCertify);
-          readiness.certificateId = cert._id;
-          await readiness.save();
-       }
-       
-       // Trigger auto employer introductions if enabled in user settings
-       await findAndIntroduceCandidate(req.user.uid);
+      await ensureReadyCertificateAndAutoApply(req.user.uid, readiness);
     }
-    
+
     res.json(readiness);
   } catch (err) {
     console.error(err);
@@ -80,8 +65,11 @@ router.get('/introductions', verifyAuth, require2FA, async (req, res) => {
 // Get list of job IDs the user has already applied to
 router.get('/applied-job-ids', verifyAuth, require2FA, async (req, res) => {
   try {
-    const intros = await EmployerIntroduction.find({ userId: req.user.uid }, 'jobId status sentAt');
-    const appliedIds = intros.map(i => i.jobId?.toString()).filter(Boolean);
+    const intros = await EmployerIntroduction.find(
+      { userId: req.user.uid },
+      'jobId status sentAt createdAt appliedVia coverLetter jobMatchScore companyEmail hasCvAttachment hasCertificateAttachment'
+    ).populate('jobId');
+    const appliedIds = intros.map(i => (i.jobId?._id || i.jobId)?.toString()).filter(Boolean);
     res.json({ appliedJobIds: appliedIds, applications: intros });
   } catch (err) {
     console.error("Error fetching applied job IDs:", err);

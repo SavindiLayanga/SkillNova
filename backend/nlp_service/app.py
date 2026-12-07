@@ -294,8 +294,6 @@ def analyze_cv():
     detected_role = "Unknown Role"
     role_line_index = -1
     
-    # Since PDF parser might merge everything into one line, search only the first 500 characters (Header)
-    # Pick the role that appears FIRST in the text to avoid picking up random roles mentioned later.
     header_text = text[:500]
     best_pos = 9999
     

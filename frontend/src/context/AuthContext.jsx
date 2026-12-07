@@ -141,8 +141,23 @@ export function AuthProvider({ children }) {
         });
 
         return userCredential.user;
-      } catch {
-        throw new Error("Wrong email or password. Please try again.");
+      } catch (err) {
+        const code = err?.code || "";
+        if (code === "auth/user-not-found" || code === "auth/invalid-credential") {
+          throw new Error("No account found with this email or the password is incorrect. Please check and try again.");
+        } else if (code === "auth/wrong-password") {
+          throw new Error("Incorrect password. Please try again or reset your password.");
+        } else if (code === "auth/too-many-requests") {
+          throw new Error("Too many failed login attempts. Please wait a moment and try again, or reset your password.");
+        } else if (code === "auth/user-disabled") {
+          throw new Error("This account has been disabled. Please contact support.");
+        } else if (code === "auth/invalid-email") {
+          throw new Error("Invalid email address format. Please check your email.");
+        } else if (code === "auth/network-request-failed") {
+          throw new Error("Network error. Please check your internet connection and try again.");
+        } else {
+          throw new Error(err.message || "Login failed. Please try again.");
+        }
       }
     }
 

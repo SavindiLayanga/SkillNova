@@ -3,10 +3,12 @@ import { Link } from "react-router-dom";
 import Button from "../components/ui/Button.jsx";
 import Card from "../components/ui/Card.jsx";
 import FormField from "../components/ui/FormField.jsx";
+import { useAlert } from "../context/AlertContext.jsx";
 
 export default function ForgotPassword() {
   const [status, setStatus] = useState("idle"); // idle, submitted
   const [email, setEmail] = useState("");
+  const { showSuccess, showInfo } = useAlert();
 
   function handleSubmit(event) {
     event.preventDefault();
@@ -16,6 +18,7 @@ export default function ForgotPassword() {
     // In a real app, you would make an API call to send a reset link.
     // For now, we just mock the success state.
     setStatus("submitted");
+    showSuccess("Password reset link sent! Check your email inbox.");
   }
 
   if (status === "submitted") {

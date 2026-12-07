@@ -1,11 +1,12 @@
 import { useState, useEffect } from "react";
-import { MapPin, SlidersHorizontal, Search, X, Send, CheckCircle, ExternalLink, Sparkles, FileText } from "lucide-react";
+import { MapPin, SlidersHorizontal, Search, X, Send, CheckCircle, ExternalLink, Sparkles, FileText, Bot } from "lucide-react";
 import AnalysisEmptyState from "../components/ui/AnalysisEmptyState.jsx";
 import AnalysisProcessingState from "../components/ui/AnalysisProcessingState.jsx";
 import Button from "../components/ui/Button.jsx";
 import Card from "../components/ui/Card.jsx";
 import PageHeader from "../components/ui/PageHeader.jsx";
 import ProgressBar from "../components/ui/ProgressBar.jsx";
+import Loader from "../components/ui/Loader.jsx";
 import ApplicationPreviewModal from "../components/ui/ApplicationPreviewModal.jsx";
 import ApplicationDetailsModal from "../components/ui/ApplicationDetailsModal.jsx";
 import useCVAnalysis from "../hooks/useCVAnalysis.js";
@@ -21,6 +22,7 @@ export default function JobMatches() {
   const [appliedJobIds, setAppliedJobIds] = useState([]);
   const [applicationsMap, setApplicationsMap] = useState({});
   const [isLoading, setIsLoading] = useState(false);
+  const [fetchError, setFetchError] = useState("");
   const [showFilters, setShowFilters] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [filterJobType, setFilterJobType] = useState("All");
@@ -34,15 +36,17 @@ export default function JobMatches() {
     let isMounted = true;
     if (hasAnalysis && status === "analyzed") {
       setIsLoading(true);
-      getToken().then(token => {
-        if (!token) return;
-        return Promise.all([
-          userMatchesService.getJobMatches(token),
-          jobReadinessService.getAppliedJobIds(token).catch(() => ({ appliedJobIds: [], applications: [] }))
-        ]);
+      setFetchError("");
+      getToken().then(async token => {
+        if (!token) return null;
+        // Fetch job matches first so eligible certified users get top 3 auto-applied before fetching applied statuses
+        const jobs = await userMatchesService.getJobMatches(token);
+        const appliedData = await jobReadinessService.getAppliedJobIds(token).catch(() => ({ appliedJobIds: [], applications: [] }));
+        return [jobs, appliedData];
       })
-      .then(([jobs, appliedData]) => {
-        if (!isMounted) return;
+      .then((result) => {
+        if (!isMounted || !result) return;
+        const [jobs, appliedData] = result;
         if (jobs) setRealJobs(jobs);
         if (appliedData) {
           setAppliedJobIds(appliedData.appliedJobIds || []);
@@ -55,7 +59,10 @@ export default function JobMatches() {
         }
       })
       .catch(err => {
-        if (isMounted) console.error("Failed to load jobs or applications", err);
+        if (isMounted) {
+          console.error("Failed to load jobs or applications", err);
+          setFetchError(err.message || "Failed to load job matches.");
+        }
       })
       .finally(() => {
         if (isMounted) setIsLoading(false);
@@ -100,6 +107,7 @@ export default function JobMatches() {
   }
 
   const jobTypes = ["All", ...new Set(realJobs.map(j => j.jobType).filter(Boolean))];
+  const autoAppliedCount = Object.values(applicationsMap).filter(app => app?.appliedVia === "auto").length;
 
   return (
     <div className="space-y-6">
@@ -125,6 +133,16 @@ export default function JobMatches() {
         <div className="flex items-center gap-3 rounded-xl bg-emerald-50 border border-emerald-200 p-4 text-sm text-emerald-800 animate-fadeIn">
           <CheckCircle className="h-5 w-5 text-emerald-600 shrink-0" />
           <span>{toastMessage}</span>
+        </div>
+      )}
+
+      {/* Auto-Applied Banner for Certified Users */}
+      {autoAppliedCount > 0 && (
+        <div className="flex items-center gap-3 rounded-xl bg-indigo-50 border border-indigo-200 p-4 text-sm text-indigo-900">
+          <Bot className="h-5 w-5 text-indigo-600 shrink-0" />
+          <span>
+            <strong>System Auto-Apply Active:</strong> You are eligible &amp; certified — SkillNova has automatically sent your CV and tailored cover letter to your top {autoAppliedCount} highest-matching {autoAppliedCount === 1 ? "job" : "jobs"}.
+          </span>
         </div>
       )}
 
@@ -160,7 +178,17 @@ export default function JobMatches() {
         <AnalysisProcessingState status={status} />
       ) : null}
 
-      {hasAnalysis && jobMatches.length > 0 ? (
+      {hasAnalysis && isLoading ? (
+        <Loader text="Finding your best job matches..." />
+      ) : hasAnalysis && fetchError ? (
+        <Card className="text-center p-8">
+          <h3 className="font-bold text-ink-900 text-lg">Could Not Load Job Matches</h3>
+          <p className="text-ink-500 mt-2">{fetchError}</p>
+          <Button className="mt-4" onClick={() => window.location.reload()}>
+            Try Again
+          </Button>
+        </Card>
+      ) : hasAnalysis && jobMatches.length > 0 ? (
       <section className="grid gap-5">
         {jobMatches.map((job, idx) => {
           if (typeof job === 'string') {
@@ -176,6 +204,7 @@ export default function JobMatches() {
 
           const isApplied = job._id && appliedJobIds.includes(job._id.toString());
           const applicationRecord = job._id ? applicationsMap[job._id.toString()] : null;
+          const isAutoApplied = isApplied && applicationRecord?.appliedVia === "auto";
           const isHighMatch = (job.match || 0) >= 80;
 
           return (
@@ -189,12 +218,17 @@ export default function JobMatches() {
                       {job.jobType}
                     </span>
                   )}
-                  {isApplied && (
+                  {isAutoApplied ? (
+                    <span className="flex items-center gap-1.5 rounded-full bg-indigo-50 border border-indigo-200 px-2.5 py-1 text-xs font-bold text-indigo-700">
+                      <Bot size={13} />
+                      Auto-Applied by System
+                    </span>
+                  ) : isApplied ? (
                     <span className="flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-xs font-bold text-emerald-700">
                       <CheckCircle size={13} />
                       Application & CV Sent
                     </span>
-                  )}
+                  ) : null}
                   {!isApplied && isHighMatch && (
                     <span className="flex items-center gap-1.5 rounded-full bg-amber-50 border border-amber-200 px-2.5 py-1 text-xs font-bold text-amber-700">
                       <Sparkles size={13} />
@@ -232,7 +266,16 @@ export default function JobMatches() {
                 <ProgressBar value={job.match || 0} />
 
                 <div className="mt-4 flex flex-col gap-2">
-                  {isApplied ? (
+                  {isAutoApplied ? (
+                    <Button 
+                      variant="secondary"
+                      icon={Bot}
+                      className="w-full border-indigo-300 bg-indigo-50 text-indigo-800 hover:bg-indigo-100 hover:border-indigo-400"
+                      onClick={() => setSelectedAppForDetails(applicationRecord || { jobId: job, status: 'Sent', appliedVia: 'auto' })}
+                    >
+                      Applied by System
+                    </Button>
+                  ) : isApplied ? (
                     <Button 
                       variant="secondary"
                       icon={FileText}

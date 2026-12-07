@@ -11,11 +11,21 @@ import { User } from '../models/User.js';
 import { SkillTest } from '../models/SkillTest.js';
 import { JobReadiness } from '../models/JobReadiness.js';
 import { getAI } from '../utils/aiHelper.js';
+import { computeJobMatchesForUser } from './jobMatchService.js';
+import { generateCertificate } from './certificateService.js';
+
+const activeAutoApplyLocks = new Map();
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 let etherealTransporter = null;
+
+const SMTP_TIMEOUT_OPTIONS = {
+  connectionTimeout: 5000,
+  greetingTimeout: 5000,
+  socketTimeout: 10000
+};
 
 // Reusable Mail Transporter
 const getTransporter = async () => {
@@ -24,6 +34,7 @@ const getTransporter = async () => {
       host: process.env.SMTP_HOST,
       port: process.env.SMTP_PORT || 587,
       secure: process.env.SMTP_SECURE === 'true',
+      ...SMTP_TIMEOUT_OPTIONS,
       auth: {
         user: process.env.SMTP_USER,
         pass: process.env.SMTP_PASS,
@@ -38,6 +49,7 @@ const getTransporter = async () => {
         host: 'smtp.ethereal.email',
         port: 587,
         secure: false,
+        ...SMTP_TIMEOUT_OPTIONS,
         auth: {
           user: testAccount.user,
           pass: testAccount.pass,
@@ -145,10 +157,13 @@ Requirements:
 - Mention that the candidate's CV/Resume and SkillNova verification are attached.
 - Do NOT include bracketed placeholders like "[Your Name]". Use the real candidate and company details provided.`;
 
-    const response = await ai.models.generateContent({
-      contents: prompt,
-      config: { temperature: 0.3 }
-    });
+    const response = await Promise.race([
+      ai.models.generateContent({
+        contents: prompt,
+        config: { temperature: 0.3 }
+      }),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('AI cover letter timeout')), 6000))
+    ]);
 
     const aiText = response?.text || response?.candidates?.[0]?.content?.parts?.[0]?.text;
     if (aiText && aiText.trim().length > 100) {
@@ -248,12 +263,12 @@ export const generateApplicationPreview = async (userId, jobId) => {
 };
 
 // Send Candidate Application via Email
-export const sendCandidateApplication = async ({ userId, jobId, customCoverLetter, appliedVia = 'manual' }) => {
+export const sendCandidateApplication = async ({ userId, jobId, customCoverLetter, appliedVia = 'manual', precomputedMatchScore = null, backgroundEmail = false }) => {
   const job = await Job.findById(jobId);
   if (!job) throw new Error('Job not found');
 
   const candidate = await getCandidateDetails(userId);
-  const matchScore = calculateJobMatchScore(candidate, job);
+  const matchScore = precomputedMatchScore ?? calculateJobMatchScore(candidate, job);
   const subject = `Job Application: ${job.title} - ${candidate.candidateName} (SkillNova Match: ${matchScore}%)`;
   const coverLetter = customCoverLetter || await generateCoverLetter({ candidate, job, matchScore });
 
@@ -361,92 +376,173 @@ ${coverLetter}
     intro.hasCertificateAttachment = hasCertificateAttachment;
   }
 
-  try {
-    const transporter = await getTransporter();
-    const mailOptions = {
-      from: process.env.SMTP_FROM || '"SkillNova Career Network" <no-reply@skillnova.io>',
-      to: recipientEmail,
-      replyTo: candidate.candidateEmail,
-      subject,
-      text: coverLetter,
-      html: htmlBody,
-      attachments
-    };
+  await intro.save();
 
-    const info = await transporter.sendMail(mailOptions);
-    if (nodemailer.getTestMessageUrl && info) {
-      const previewUrl = nodemailer.getTestMessageUrl(info);
-      if (previewUrl) console.log(`[Ethereal Application Email Preview] -> ${previewUrl}`);
+  const dispatchEmail = async () => {
+    try {
+      const transporter = await getTransporter();
+      const mailOptions = {
+        from: process.env.SMTP_FROM || '"SkillNova Career Network" <no-reply@skillnova.io>',
+        to: recipientEmail,
+        replyTo: candidate.candidateEmail,
+        subject,
+        text: coverLetter,
+        html: htmlBody,
+        attachments
+      };
+
+      const info = await transporter.sendMail(mailOptions);
+      if (nodemailer.getTestMessageUrl && info) {
+        const previewUrl = nodemailer.getTestMessageUrl(info);
+        if (previewUrl) console.log(`[Ethereal Application Email Preview] -> ${previewUrl}`);
+      }
+
+      intro.status = 'Sent';
+      intro.sentAt = new Date();
+      await intro.save();
+    } catch (err) {
+      console.error('Failed to send employer application email:', err);
+      intro.status = 'Failed';
+      await intro.save();
+      if (!backgroundEmail) {
+        throw new Error(`Failed to send email to ${recipientEmail}: ${err.message}`);
+      }
     }
+  };
 
-    intro.status = 'Sent';
-    intro.sentAt = new Date();
-    await intro.save();
-
+  if (backgroundEmail) {
+    dispatchEmail().catch(err => console.error('Background email dispatch error:', err.message));
     return {
       success: true,
       introduction: intro,
-      message: `Application and CV successfully dispatched to ${job.company} (${recipientEmail})`
+      message: `Application and CV queued for dispatch to ${job.company} (${recipientEmail})`
     };
-  } catch (err) {
-    console.error('Failed to send employer application email:', err);
-    intro.status = 'Failed';
-    await intro.save();
-    throw new Error(`Failed to send email to ${recipientEmail}: ${err.message}`);
   }
+
+  await dispatchEmail();
+
+  return {
+    success: true,
+    introduction: intro,
+    message: `Application and CV successfully dispatched to ${job.company} (${recipientEmail})`
+  };
 };
 
-// Automatic Match & Introduction Runner (triggered when settings.autoApplyMatchingJobs is active)
-export const findAndIntroduceCandidate = async (userId) => {
-  try {
-    const settings = await UserSettings.findOne({ userId });
-    
-    // Check if employer introductions or auto-apply is enabled
-    if (!settings || !settings.allowEmployerIntroductions) {
-      console.log(`User ${userId} hasn't enabled employer introductions. Skipping auto-apply.`);
-      return [];
-    }
+const MAX_AUTO_APPLIED_JOBS = 3;
 
-    if (!settings.autoApplyMatchingJobs) {
-      console.log(`User ${userId} has manual review mode enabled for job applications. Skipping auto-apply.`);
-      return [];
-    }
+/**
+ * Ensures an eligible job-ready user has a certificate generated and
+ * triggers automatic applications for their top 3 matching jobs.
+ */
+export const ensureReadyCertificateAndAutoApply = async (userId, readiness, precomputedJobs = null) => {
+  if (!readiness?.isJobReady) return [];
 
+  let cert = await Certificate.findOne({ userId }).sort({ createdAt: -1 });
+  if (!cert) {
     const candidate = await getCandidateDetails(userId);
-    const minThreshold = settings.minMatchScoreForAutoApply || 80;
+    const skillsToCertify = candidate.verifiedSkills.length > 0
+      ? candidate.verifiedSkills.slice(0, 6)
+      : ["Full-Stack Development", "Problem Solving", "Modern Technologies"];
 
-    // Find active jobs related to target role or general active vacancies
-    const jobs = await Job.find({ 
-      status: { $in: ['active', 'Active'] } 
-    }).limit(20);
+    cert = await generateCertificate(userId, readiness.targetRole, readiness.score, skillsToCertify);
+    readiness.certificateId = cert._id;
+    await readiness.save();
+  }
 
-    const successfulApplications = [];
+  return findAndIntroduceCandidate(userId, precomputedJobs);
+};
 
-    for (const job of jobs) {
-      const matchScore = calculateJobMatchScore(candidate, job);
+// Automatic Match & Introduction Runner: auto-applies top 3 highest-match jobs for certified users
+export const findAndIntroduceCandidate = async (userId, precomputedJobs = null) => {
+  if (activeAutoApplyLocks.has(userId)) {
+    return activeAutoApplyLocks.get(userId);
+  }
 
-      if (matchScore >= minThreshold) {
-        // Check for duplicates
+  const runPromise = (async () => {
+    try {
+      const settings = await UserSettings.findOne({ userId });
+
+      // Respect explicit opt-out of employer introductions
+      if (settings && settings.allowEmployerIntroductions === false) {
+        console.log(`User ${userId} has disabled employer introductions. Skipping auto-apply.`);
+        return [];
+      }
+
+      // Only auto-apply when the user is eligible and has received a certificate
+      const cert = await Certificate.findOne({ userId }).sort({ createdAt: -1 });
+      if (!cert) {
+        return [];
+      }
+
+      const existingAutoIntros = await EmployerIntroduction.find({ userId, appliedVia: 'auto' });
+
+      // Retry any previously failed auto-applied emails in the background
+      for (const failedIntro of existingAutoIntros) {
+        if (failedIntro.status === 'Failed') {
+          sendCandidateApplication({
+            userId,
+            jobId: failedIntro.jobId,
+            customCoverLetter: failedIntro.coverLetter,
+            appliedVia: 'auto',
+            precomputedMatchScore: failedIntro.jobMatchScore,
+            backgroundEmail: true
+          }).catch(err => console.warn('Retry failed auto-apply email:', err.message));
+        }
+      }
+
+      const existingAutoCount = existingAutoIntros.length;
+      if (existingAutoCount >= MAX_AUTO_APPLIED_JOBS) {
+        return [];
+      }
+
+      const rankedJobs = Array.isArray(precomputedJobs) && precomputedJobs.length > 0
+        ? precomputedJobs
+        : await computeJobMatchesForUser(userId);
+
+      if (!rankedJobs || rankedJobs.length === 0) {
+        return [];
+      }
+
+      // Pick the top 3 jobs with the highest match percentage
+      const topJobs = [...rankedJobs]
+        .sort((a, b) => (b.match || 0) - (a.match || 0))
+        .slice(0, MAX_AUTO_APPLIED_JOBS);
+
+      const candidate = await getCandidateDetails(userId);
+      const successfulApplications = [];
+
+      for (const job of topJobs) {
+        if (existingAutoCount + successfulApplications.length >= MAX_AUTO_APPLIED_JOBS) {
+          break;
+        }
+
         const existingIntro = await EmployerIntroduction.findOne({ userId, jobId: job._id });
         if (existingIntro) continue;
 
         try {
-          console.log(`Auto-applying ${candidate.candidateName} to ${job.company} for ${job.title} (Match: ${matchScore}%)...`);
+          console.log(`Auto-applying ${candidate.candidateName} to ${job.company} for ${job.title} (Match: ${job.match}%)...`);
           const result = await sendCandidateApplication({
             userId,
             jobId: job._id,
-            appliedVia: 'auto'
+            appliedVia: 'auto',
+            precomputedMatchScore: job.match,
+            backgroundEmail: true
           });
           successfulApplications.push(result);
         } catch (jobErr) {
           console.error(`Auto-apply failed for job ${job._id}:`, jobErr.message);
         }
       }
-    }
 
-    return successfulApplications;
-  } catch (error) {
-    console.error("Employer Intro Service Error:", error);
-    throw error;
-  }
+      return successfulApplications;
+    } catch (error) {
+      console.error("Employer Intro Service Error:", error);
+      throw error;
+    } finally {
+      activeAutoApplyLocks.delete(userId);
+    }
+  })();
+
+  activeAutoApplyLocks.set(userId, runPromise);
+  return runPromise;
 };

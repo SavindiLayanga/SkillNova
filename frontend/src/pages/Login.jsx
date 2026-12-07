@@ -5,25 +5,33 @@ import Button from "../components/ui/Button.jsx";
 import Card from "../components/ui/Card.jsx";
 import FormField from "../components/ui/FormField.jsx";
 import useAuth from "../hooks/useAuth.js";
+import { useAlert } from "../context/AlertContext.jsx";
 
 export default function Login() {
   const { signin } = useAuth();
+  const { showSuccess, showError } = useAlert();
   const location = useLocation();
   const navigate = useNavigate();
   const [error, setError] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   async function handleSubmit(event) {
     event.preventDefault();
     setError("");
+    setLoading(true);
 
     const formData = new FormData(event.currentTarget);
 
     try {
       await signin(formData.get("email"), formData.get("password"));
+      showSuccess("Successfully signed in! Welcome back.");
       navigate(location.state?.from?.pathname ?? "/dashboard", { replace: true });
     } catch (submitError) {
       setError(submitError.message);
+      showError(submitError.message);
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -84,8 +92,8 @@ export default function Login() {
             Forgot password?
           </Link>
         </div>
-        <Button className="w-full" size="lg" type="submit">
-          Sign in
+        <Button className="w-full" size="lg" type="submit" disabled={loading}>
+          {loading ? "Signing in..." : "Sign in"}
         </Button>
       </form>
       <p className="mt-6 text-center text-sm text-ink-500">

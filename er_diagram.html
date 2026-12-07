@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SkillNova ER Diagram</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: #ffffff; font-family: Arial, sans-serif; overflow: hidden; }
+
+.toolbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+  background: #2c2c2c; padding: 8px 16px;
+  display: flex; align-items: center; gap: 10px;
+}
+.toolbar span { color: #ff69b4; font-weight: bold; font-size: 15px; margin-right: 8px; }
+.btn {
+  background: #555; color: white; border: none;
+  padding: 5px 12px; border-radius: 4px; cursor: pointer; font-size: 12px;
+}
+.btn:hover { background: #777; }
+.hint { color: #aaa; font-size: 11px; margin-left: auto; }
+
+#wrap {
+  position: fixed; top: 40px; left: 0; right: 0; bottom: 0;
+  overflow: hidden; cursor: grab; background: white;
+}
+#wrap:active { cursor: grabbing; }
+#stage { transform-origin: 0 0; position: absolute; }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <span>🗄 SkillNova — ER Diagram</span>
+  <button class="btn" onclick="zd(0.12)">＋ Zoom In</button>
+  <button class="btn" onclick="zd(-0.12)">－ Zoom Out</button>
+  <button class="btn" onclick="fit()">⤢ Fit</button>
+  <button class="btn" onclick="rst()">⟳ Reset</button>
+  <span class="hint">Scroll = Zoom &nbsp;|&nbsp; Drag = Pan</span>
+</div>
+
+<div id="wrap">
+<svg id="stage" width="2600" height="1980" xmlns="http://www.w3.org/2000/svg">
+
+<!-- white bg -->
+<rect width="2600" height="1980" fill="#ffffff"/>
+
+<!-- ===========================================================
+     CONNECTIONS  (draw first so entities appear on top)
+=========================================================== -->
+
+<!-- User ↔ CV  (uploads) -->
+<line x1="790" y1="600" x2="400" y2="440" stroke="#444" stroke-width="1.4"/>
+<!-- User ↔ Skill Test  (takes) -->
+<line x1="750" y1="635" x2="260" y2="830" stroke="#444" stroke-width="1.4"/>
+<!-- User ↔ Job Readiness  (evaluated_for) -->
+<line x1="790" y1="580" x2="600" y2="310" stroke="#444" stroke-width="1.4"/>
+<!-- User ↔ Employer Introduction  (submits) -->
+<line x1="940" y1="580" x2="1360" y2="380" stroke="#444" stroke-width="1.4"/>
+<!-- User ↔ Skill Gap Analyses  (generates) -->
+<line x1="940" y1="650" x2="1240" y2="860" stroke="#444" stroke-width="1.4"/>
+<!-- User ↔ Feedback  (submits) -->
+<line x1="860" y1="680" x2="850" y2="1130" stroke="#444" stroke-width="1.4"/>
+<!-- User ↔ Progress Tracking  (Tracks) -->
+<line x1="980" y1="620" x2="1680" y2="790" stroke="#444" stroke-width="1.4"/>
+<!-- User ↔ Audit Log  (generate_log) -->
+<line x1="980" y1="590" x2="2240" y2="300" stroke="#444" stroke-width="1.4"/>
+<!-- User ↔ Recommendation  (generates) -->
+<line x1="980" y1="600" x2="1700" y2="380" stroke="#444" stroke-width="1.4"/>
+
+<!-- CV ↔ Extracted Skills  (contains) -->
+<line x1="380" y1="460" x2="310" y2="930" stroke="#444" stroke-width="1.4"/>
+<!-- Skill Test ↔ Skills  (assesses) -->
+<line x1="230" y1="890" x2="210" y2="1270" stroke="#444" stroke-width="1.4"/>
+<!-- Extracted Skills ↔ Skills  (references_to) -->
+<line x1="285" y1="1010" x2="250" y2="1250" stroke="#444" stroke-width="1.4"/>
+<!-- Skills ↔ Missing Skills  (refers to) -->
+<line x1="320" y1="1340" x2="600" y2="1470" stroke="#444" stroke-width="1.4"/>
+<!-- Skills ↔ Job Required Skills  (uses) -->
+<line x1="340" y1="1360" x2="720" y2="1660" stroke="#444" stroke-width="1.4"/>
+<!-- Skill Gap Analyses ↔ Missing Skills -->
+<line x1="1200" y1="930" x2="740" y2="1470" stroke="#444" stroke-width="1.4"/>
+<!-- Skill Gap Analyses ↔ Recommendation  (generates) -->
+<line x1="1380" y1="860" x2="1660" y2="420" stroke="#444" stroke-width="1.4"/>
+<!-- Skill Gap Analyses ↔ Job Role  (compares with) -->
+<line x1="1300" y1="940" x2="1300" y2="1600" stroke="#444" stroke-width="1.4"/>
+<!-- Job Role ↔ Job Required Skills  (requires) -->
+<line x1="1200" y1="1660" x2="980" y2="1710" stroke="#444" stroke-width="1.4"/>
+<!-- Feedback ↔ Missing Skills  (targeted_to) -->
+<line x1="810" y1="1200" x2="720" y2="1460" stroke="#444" stroke-width="1.4"/>
+<!-- Recommendation ↔ Recommendation Course  (recommends) -->
+<line x1="1860" y1="400" x2="2010" y2="560" stroke="#444" stroke-width="1.4"/>
+<!-- Recommendation Course ↔ Course  (includes) -->
+<line x1="2100" y1="640" x2="2100" y2="1510" stroke="#444" stroke-width="1.4"/>
+<!-- Progress Tracking ↔ Course  (based on) -->
+<line x1="1860" y1="860" x2="2060" y2="1510" stroke="#444" stroke-width="1.4"/>
+<!-- Job Readiness ↔ Certificate  (generates) -->
+<line x1="680" y1="258" x2="1120" y2="140" stroke="#444" stroke-width="1.4"/>
+<!-- Job Readiness ↔ Employer Introduction  (generates) -->
+<line x1="720" y1="280" x2="1340" y2="345" stroke="#444" stroke-width="1.4"/>
+<!-- Employer Introduction ↔ Certificate  -->
+<line x1="1370" y1="330" x2="1200" y2="155" stroke="#444" stroke-width="1.4"/>
+<!-- Progress Tracking monitors Skill Gap -->
+<line x1="1680" y1="830" x2="1400" y2="900" stroke="#444" stroke-width="1.4"/>
+<!-- Recommendation Course ↔ recommendation_id -->
+<line x1="1980" y1="600" x2="1860" y2="420" stroke="#444" stroke-width="1.4" stroke-dasharray="4,2" opacity="0.4"/>
+
+<!-- ===========================================================
+     RELATIONSHIP DIAMONDS
+=========================================================== -->
+
+<!-- uploads -->
+<polygon points="596,520 630,497 664,520 630,543" fill="#FFD700" stroke="#b8960c" stroke-width="1.5"/>
+<text x="630" y="524" text-anchor="middle" font-size="10" fill="#222" font-weight="bold">uploads</text>
+<text x="430" y="446" font-size="11" fill="#c00" font-weight="bold">M</text>
+<text x="784" y="596" font-size="11" fill="#c00" font-weight="bold">1</text>
+
+<!-- takes -->
+<polygon points="492,732 526,709 560,732 526,755" fill="#FFD700" stroke="#b8960c" stroke-width="1.5"/>
+<text x="526" y="736" text-anchor="middle" font-size="10" fill="#222" font-weight="bold">takes</text>
+<text x="263" y="826" font-size="11" fill="#c00" font-weight="bold">M</text>
+<text x="754" y="631" font-size="11" fill="#c00" font-weight="bold">1</text>
+
+<!-- evaluated_for -->
+<polygon points="690,440 724,417 758,440 724,463" fill="#FFD700" stroke="#b8960c" stroke-width="1.5"/>
+<text x="724" y="434" text-anchor="middle" font-size="9" fill="#222" font-weight="bold">evaluated</text>
+<text x="724" y="446" text-anchor="middle" font-size="9" fill="#222" font-weight="bold">_for</text>
+<text x="601" y="307" font-size="11" fill="#c00" font-weight="bold">1</text>
+<text x="793" y="577" font-size="11" fill="#c00" font-weight="bold">1</text>
+
+<!-- submits (User→EmployerIntro) -->
+<polygon points="1130,480 1164,457 1198,480 1164,503" fill="#FFD700" stroke="#b8960c" stroke-width="1.5"/>
+<text x="1164" y="484" text-anchor="middle" font-size="10" fill="#222" font-weight="bold">submits</text>
+<text x="1360" y="376" font-size="11" fill="#c00" font-weight="bold">M</text>
+<text x="944" y="577" font-size="11" fill="#c00" font-weight="bold">1</text>
+
+<!-- generates (User→SkillGap) -->
+<polygon points="1082,750 1116,727 1150,750 1116,773" fill="#FFD700" stroke="#b8960c" stroke-width="1.5"/>
+<text x="1116" y="754" text-anchor="middle" font-size="10" fill="#222" font-weight="bold">generates</text>
+<text x="1242" y="857" font-size="11" fill="#c00" font-weight="bold">M</text>
+<text x="944" y="647" font-size="11" fill="#c00" font-weight="bold">1</text>
+
+<!-- submits (User→Feedback) -->
+<polygon points="850,900 884,877 918,900 884,923" fill="#FFD700" stroke="#b8960c" stroke-width="1.5"/>
+<text x="884" y="904" text-anchor="middle" font-size="10" fill="#222" font-weight="bold">submits</text>
+<text x="852" y="1127" font-size="11" fill="#c00" font-weight="bold">M</text>
+<text x="862" y="677" font-size="11" fill="#c00" font-weight="bold">1</text>
+
+<!-- Tracks (User→ProgressTracking) -->
+<polygon points="1310,700 1344,677 1378,700 1344,723" fill="#FFD700" stroke="#b8960c" stroke-width="1.5"/>
+<text x="1344" y="704" text-anchor="middle" font-size="10" fill="#222" font-weight="bold">Tracks</text>
+<text x="1680" y="787" font-size="11" fill="#c00" font-weight="bold">M</text>
+<text x="982" y="617" font-size="11" fill="#c00" font-weight="bold">1</text>
+
+<!-- generate_log (User→AuditLog) -->
+<polygon points="1600,440 1634,417 1668,440 1634,463" fill="#FFD700" stroke="#b8960c" stroke-width="1.5"/>
+<text x="1634" y="434" text-anchor="middle" font-size="9" fill="#222" font-weight="bold">generate</text>
+<text x="1634" y="446" text-anchor="middle" font-size="9" fill="#222" font-weight="bold">_log</text>
+<text x="2242" y="297" font-size="11" fill="#c00" font-weight="bold">M</text>
+<text x="982" y="587" font-size="11" fill="#c00" font-weight="bold">1</text>
+
+<!-- generates (User→Recommendation) -->
+<polygon points="1320,490 1354,467 1388,490 1354,513" fill="#FFD700" stroke="#b8960c" stroke-width="1.5"/>
+<text x="1354" y="494" text-anchor="middle" font-size="10" fill="#222" font-weight="bold">generates</text>
+<text x="1700" y="376" font-size="11" fill="#c00" font-weight="bold">M</text>
+<text x="982" y="597" font-size="11" fill="#c00" font-weight="bold">1</text>
+
+<!-- contains (CV→ExtractedSkills) -->
+<polygon points="348,686 382,663 416,686 382,709" fill="#FFD700" stroke="#b8960c" stroke-width="1.5"/>
+<text x="382" y="690" text-anchor="middle" font-size="10" fill="#222" font-weight="bold">contains</text>
+<text x="313" y="927" font-size="11" fill="#c00" font-weight="bold">M</text>
+<text x="382" y="457" font-size="11" fill="#c00" font-weight="bold">1</text>
+
+<!-- assesses (SkillTest→Skills) -->
+<polygon points="216,1070 250,1047 284,1070 250,1093" fill="#FFD700" stroke="#b8960c" stroke-width="1.5"/>
+<text x="250" y="1074" text-anchor="middle" font-size="10" fill="#222" font-weight="bold">assesses</text>
+<text x="212" y="1248" font-size="11" fill="#c00" font-weight="bold">1</text>
+<text x="232" y="887" font-size="11" fill="#c00" font-weight="bold">M</text>
+
+<!-- references_to (ExtractedSkills→Skills) -->
+<polygon points="262,1120 296,1097 330,1120 296,1143" fill="#FFD700" stroke="#b8960c" stroke-width="1.5"/>
+<text x="296" y="1114" text-anchor="middle" font-size="9" fill="#222" font-weight="bold">references</text>
+<text x="296" y="1126" text-anchor="middle" font-size="9" fill="#222" font-weight="bold">to</text>
+<text x="250" y="1247" font-size="11" fill="#c00" font-weight="bold">1</text>
+<text x="287" y="1007" font-size="11" fill="#c00" font-weight="bold">M</text>
+
+<!-- refers to (Skills→MissingSkills) -->
+<polygon points="462,1404 496,1381 530,1404 496,1427" fill="#FFD700" stroke="#b8960c" stroke-width="1.5"/>
+<text x="496" y="1398" text-anchor="middle" font-size="9" fill="#222" font-weight="bold">refers to</text>
+<text x="602" y="1467" font-size="11" fill="#c00" font-weight="bold">M</text>
+<text x="322" y="1338" font-size="11" fill="#c00" font-weight="bold">1</text>
+
+<!-- uses (Skills→JobRequiredSkills) -->
+<polygon points="528,1510 562,1487 596,1510 562,1533" fill="#FFD700" stroke="#b8960c" stroke-width="1.5"/>
+<text x="562" y="1514" text-anchor="middle" font-size="10" fill="#222" font-weight="bold">uses</text>
+<text x="720" y="1657" font-size="11" fill="#c00" font-weight="bold">M</text>
+<text x="342" y="1358" font-size="11" fill="#c00" font-weight="bold">1</text>
+
+<!-- compares with (SkillGap→JobRole) -->
+<polygon points="1296,1200 1330,1177 1364,1200 1330,1223" fill="#FFD700" stroke="#b8960c" stroke-width="1.5"/>
+<text x="1330" y="1194" text-anchor="middle" font-size="9" fill="#222" font-weight="bold">compares</text>
+<text x="1330" y="1206" text-anchor="middle" font-size="9" fill="#222" font-weight="bold">with</text>
+<text x="1302" y="1598" font-size="11" fill="#c00" font-weight="bold">1</text>
+<text x="1302" y="858" font-size="11" fill="#c00" font-weight="bold">M</text>
+
+<!-- generates (SkillGap→Recommendation) -->
+<polygon points="1510,640 1544,617 1578,640 1544,663" fill="#FFD700" stroke="#b8960c" stroke-width="1.5"/>
+<text x="1544" y="634" text-anchor="middle" font-size="9" fill="#222" font-weight="bold">generates</text>
+<text x="1660" y="418" font-size="11" fill="#c00" font-weight="bold">M</text>
+<text x="1382" y="857" font-size="11" fill="#c00" font-weight="bold">1</text>
+
+<!-- requires (JobRole→JobRequiredSkills) -->
+<polygon points="1086,1686 1120,1663 1154,1686 1120,1709" fill="#FFD700" stroke="#b8960c" stroke-width="1.5"/>
+<text x="1120" y="1690" text-anchor="middle" font-size="10" fill="#222" font-weight="bold">requires</text>
+<text x="980" y="1707" font-size="11" fill="#c00" font-weight="bold">M</text>
+<text x="1202" y="1657" font-size="11" fill="#c00" font-weight="bold">1</text>
+
+<!-- targeted_to (Feedback→MissingSkills) -->
+<polygon points="766,1326 800,1303 834,1326 800,1349" fill="#FFD700" stroke="#b8960c" stroke-width="1.5"/>
+<text x="800" y="1320" text-anchor="middle" font-size="9" fill="#222" font-weight="bold">targeted</text>
+<text x="800" y="1332" text-anchor="middle" font-size="9" fill="#222" font-weight="bold">to</text>
+<text x="720" y="1457" font-size="11" fill="#c00" font-weight="bold">M</text>
+<text x="812" y="1127" font-size="11" fill="#c00" font-weight="bold">1</text>
+
+<!-- recommends (Recommendation→RecCourse) -->
+<polygon points="1926,480 1960,457 1994,480 1960,503" fill="#FFD700" stroke="#b8960c" stroke-width="1.5"/>
+<text x="1960" y="484" text-anchor="middle" font-size="10" fill="#222" font-weight="bold">recommends</text>
+<text x="2010" y="558" font-size="11" fill="#c00" font-weight="bold">M</text>
+<text x="1858" y="396" font-size="11" fill="#c00" font-weight="bold">1</text>
+
+<!-- includes (RecCourse→Course) -->
+<polygon points="2096,1070 2130,1047 2164,1070 2130,1093" fill="#FFD700" stroke="#b8960c" stroke-width="1.5"/>
+<text x="2130" y="1074" text-anchor="middle" font-size="10" fill="#222" font-weight="bold">includes</text>
+<text x="2102" y="1507" font-size="11" fill="#c00" font-weight="bold">N</text>
+<text x="2102" y="638" font-size="11" fill="#c00" font-weight="bold">M</text>
+
+<!-- based on (ProgressTracking→Course) -->
+<polygon points="1966,1180 2000,1157 2034,1180 2000,1203" fill="#FFD700" stroke="#b8960c" stroke-width="1.5"/>
+<text x="2000" y="1174" text-anchor="middle" font-size="9" fill="#222" font-weight="bold">based on</text>
+<text x="2062" y="1507" font-size="11" fill="#c00" font-weight="bold">N</text>
+<text x="1858" y="857" font-size="11" fill="#c00" font-weight="bold">M</text>
+
+<!-- generates (JobReadiness→Certificate) -->
+<polygon points="898,196 932,173 966,196 932,219" fill="#FFD700" stroke="#b8960c" stroke-width="1.5"/>
+<text x="932" y="200" text-anchor="middle" font-size="10" fill="#222" font-weight="bold">generates</text>
+<text x="1120" y="137" font-size="11" fill="#c00" font-weight="bold">1</text>
+<text x="680" y="255" font-size="11" fill="#c00" font-weight="bold">1</text>
+
+<!-- generates (JobReadiness→EmployerIntro) -->
+<polygon points="1012,314 1046,291 1080,314 1046,337" fill="#FFD700" stroke="#b8960c" stroke-width="1.5"/>
+<text x="1046" y="308" text-anchor="middle" font-size="9" fill="#222" font-weight="bold">generates</text>
+<text x="1340" y="342" font-size="11" fill="#c00" font-weight="bold">M</text>
+<text x="720" y="277" font-size="11" fill="#c00" font-weight="bold">1</text>
+
+<!-- monitors (ProgressTracking monitors SkillGap) -->
+<polygon points="1534,862 1568,839 1602,862 1568,885" fill="#FFD700" stroke="#b8960c" stroke-width="1.5"/>
+<text x="1568" y="856" text-anchor="middle" font-size="9" fill="#222" font-weight="bold">monitors</text>
+<text x="1400" y="897" font-size="11" fill="#c00" font-weight="bold">M</text>
+<text x="1680" y="827" font-size="11" fill="#c00" font-weight="bold">1</text>
+
+
+<!-- ===========================================================
+     ENTITIES + ATTRIBUTES
+=========================================================== -->
+
+<!-- ===== USER ===== -->
+<rect x="760" y="560" width="250" height="100" rx="3" fill="#E91E8C" stroke="#9C0060" stroke-width="2.5"/>
+<text x="885" y="606" text-anchor="middle" font-size="18" fill="white" font-weight="bold">User</text>
+<text x="885" y="627" text-anchor="middle" font-size="10" fill="#ffddee">full_name | email | password</text>
+<text x="885" y="642" text-anchor="middle" font-size="10" fill="#ffddee">career_goal | role | user_id</text>
+
+<!-- user attrs -->
+<ellipse cx="780" cy="508" rx="42" ry="20" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="780" y="506" text-anchor="middle" font-size="9" font-weight="bold" fill="#000" text-decoration="underline">user_id</text>
+<text x="780" y="516" text-anchor="middle" font-size="8" fill="#000">─────</text>
+<line x1="782" y1="528" x2="800" y2="560" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="885" cy="492" rx="48" ry="20" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="885" y="496" text-anchor="middle" font-size="9" fill="#000">full_name</text>
+<line x1="885" y1="512" x2="885" y2="560" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="996" cy="508" rx="38" ry="20" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="996" y="512" text-anchor="middle" font-size="9" fill="#000">email</text>
+<line x1="980" y1="516" x2="965" y2="560" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="1058" cy="568" rx="46" ry="20" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="1058" y="572" text-anchor="middle" font-size="9" fill="#000">password</text>
+<line x1="1020" y1="568" x2="1010" y2="610" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="1058" cy="638" rx="50" ry="20" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="1058" y="642" text-anchor="middle" font-size="9" fill="#000">career_goal</text>
+<line x1="1020" y1="638" x2="1010" y2="628" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="885" cy="694" rx="48" ry="20" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="885" y="698" text-anchor="middle" font-size="9" fill="#000">target_role</text>
+<line x1="885" y1="676" x2="885" y2="660" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="762" cy="680" rx="30" ry="20" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="762" y="684" text-anchor="middle" font-size="9" fill="#000">role</text>
+<line x1="775" y1="665" x2="800" y2="650" stroke="#444" stroke-width="1"/>
+
+<!-- ===== CV ===== -->
+<rect x="300" y="395" width="200" height="90" rx="3" fill="#E91E8C" stroke="#9C0060" stroke-width="2.5"/>
+<text x="400" y="438" text-anchor="middle" font-size="18" fill="white" font-weight="bold">CV</text>
+<text x="400" y="458" text-anchor="middle" font-size="10" fill="#ffddee">cv_id | user_id | file_name</text>
+<text x="400" y="473" text-anchor="middle" font-size="10" fill="#ffddee">file_url | parsed_text</text>
+
+<ellipse cx="224" cy="358" rx="34" ry="18" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="224" y="356" text-anchor="middle" font-size="9" font-weight="bold" fill="#000">cv_id</text>
+<text x="224" y="366" text-anchor="middle" font-size="8" fill="#000">────</text>
+<line x1="250" y1="366" x2="318" y2="398" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="330" cy="336" rx="52" ry="18" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="330" y="340" text-anchor="middle" font-size="9" fill="#000">uploaded_at</text>
+<line x1="342" y1="352" x2="362" y2="395" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="445" cy="334" rx="48" ry="18" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="445" y="338" text-anchor="middle" font-size="9" fill="#000">file_name</text>
+<line x1="438" y1="350" x2="422" y2="395" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="542" cy="358" rx="40" ry="18" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="542" y="362" text-anchor="middle" font-size="9" fill="#000">file_url</text>
+<line x1="516" y1="364" x2="494" y2="395" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="210" cy="420" rx="52" ry="18" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="210" y="424" text-anchor="middle" font-size="9" fill="#000">parsed_text</text>
+<line x1="258" y1="420" x2="300" y2="430" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="210" cy="468" rx="40" ry="18" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="210" y="472" text-anchor="middle" font-size="9" fill="#000">user_id</text>
+<line x1="246" y1="462" x2="302" y2="452" stroke="#444" stroke-width="1"/>
+
+<!-- ===== SKILL TEST ===== -->
+<rect x="120" y="800" width="220" height="90" rx="3" fill="#E91E8C" stroke="#9C0060" stroke-width="2.5"/>
+<text x="230" y="840" text-anchor="middle" font-size="16" fill="white" font-weight="bold">Skill Test</text>
+<text x="230" y="858" text-anchor="middle" font-size="10" fill="#ffddee">test_id | skill_id | user_id | score</text>
+<text x="230" y="873" text-anchor="middle" font-size="10" fill="#ffddee">mastery_level | attempts | completead_at</text>
+
+<ellipse cx="52" cy="760" rx="34" ry="18" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="52" y="758" text-anchor="middle" font-size="9" font-weight="bold" fill="#000">test_id</text>
+<text x="52" y="768" text-anchor="middle" font-size="8" fill="#000">────</text>
+<line x1="82" y1="768" x2="130" y2="802" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="52" cy="822" rx="34" ry="18" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="52" y="826" text-anchor="middle" font-size="9" fill="#000">skill_id</text>
+<line x1="84" y1="824" x2="120" y2="834" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="52" cy="870" rx="30" ry="18" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="52" y="874" text-anchor="middle" font-size="9" fill="#000">score</text>
+<line x1="80" y1="866" x2="122" y2="855" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="90" cy="928" rx="52" ry="18" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="90" y="932" text-anchor="middle" font-size="9" fill="#000">mastery_level</text>
+<line x1="124" y1="921" x2="160" y2="890" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="230" cy="940" rx="42" ry="18" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="230" y="944" text-anchor="middle" font-size="9" fill="#000">attempts</text>
+<line x1="230" y1="924" x2="230" y2="890" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="368" cy="928" rx="58" ry="18" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="368" y="932" text-anchor="middle" font-size="9" fill="#000">completead_at</text>
+<line x1="333" y1="921" x2="308" y2="890" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="402" cy="828" rx="40" ry="18" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="402" y="832" text-anchor="middle" font-size="9" fill="#000">user_id</text>
+<line x1="376" y1="830" x2="340" y2="834" stroke="#444" stroke-width="1"/>
+
+<!-- ===== SKILLS ===== -->
+<rect x="150" y="1250" width="200" height="90" rx="3" fill="#E91E8C" stroke="#9C0060" stroke-width="2.5"/>
+<text x="250" y="1290" text-anchor="middle" font-size="18" fill="white" font-weight="bold">Skills</text>
+<text x="250" y="1310" text-anchor="middle" font-size="10" fill="#ffddee">skill_id | skill_name</text>
+<text x="250" y="1325" text-anchor="middle" font-size="10" fill="#ffddee">category | level</text>
+
+<ellipse cx="76" cy="1218" rx="38" ry="18" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="76" y="1216" text-anchor="middle" font-size="9" font-weight="bold" fill="#000">skill_id</text>
+<text x="76" y="1226" text-anchor="middle" font-size="8" fill="#000">────</text>
+<line x1="108" y1="1226" x2="165" y2="1253" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="76" cy="1278" rx="52" ry="18" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="76" y="1282" text-anchor="middle" font-size="9" fill="#000">skill_name</text>
+<line x1="126" y1="1280" x2="150" y2="1283" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="76" cy="1340" rx="47" ry="18" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="76" y="1344" text-anchor="middle" font-size="9" fill="#000">category</text>
+<line x1="118" y1="1332" x2="162" y2="1316" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="250" cy="1378" rx="30" ry="18" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="250" y="1382" text-anchor="middle" font-size="9" fill="#000">level</text>
+<line x1="250" y1="1362" x2="250" y2="1340" stroke="#444" stroke-width="1"/>
+
+<!-- ===== EXTRACTED SKILLS ===== -->
+<rect x="175" y="930" width="220" height="80" rx="3" fill="#E91E8C" stroke="#9C0060" stroke-width="2.5"/>
+<text x="285" y="966" text-anchor="middle" font-size="14" fill="white" font-weight="bold">Extracted Skills</text>
+<text x="285" y="985" text-anchor="middle" font-size="10" fill="#ffddee">id | cv_id | skill_id</text>
+
+<ellipse cx="118" cy="910" rx="22" ry="17" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="118" y="914" text-anchor="middle" font-size="9" font-weight="bold" fill="#000">id</text>
+<line x1="136" y1="914" x2="184" y2="932" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="118" cy="967" rx="38" ry="17" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="118" y="971" text-anchor="middle" font-size="9" fill="#000">cv_id</text>
+<line x1="152" y1="968" x2="175" y2="965" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="440" cy="948" rx="40" ry="17" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="440" y="952" text-anchor="middle" font-size="9" fill="#000">skill_id</text>
+<line x1="406" y1="952" x2="395" y2="958" stroke="#444" stroke-width="1"/>
+
+<!-- ===== MISSING SKILLS ===== -->
+<rect x="580" y="1458" width="220" height="78" rx="3" fill="#E91E8C" stroke="#9C0060" stroke-width="2.5"/>
+<text x="690" y="1492" text-anchor="middle" font-size="14" fill="white" font-weight="bold">Missing Skills</text>
+<text x="690" y="1512" text-anchor="middle" font-size="10" fill="#ffddee">analysis_id | skill_id | priority</text>
+
+<ellipse cx="516" cy="1420" rx="52" ry="18" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="516" y="1424" text-anchor="middle" font-size="9" fill="#000">analysis_id</text>
+<line x1="554" y1="1428" x2="593" y2="1460" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="650" cy="1408" rx="38" ry="18" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="650" y="1412" text-anchor="middle" font-size="9" fill="#000">skill_id</text>
+<line x1="658" y1="1424" x2="668" y2="1458" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="790" cy="1418" rx="38" ry="18" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="790" y="1422" text-anchor="middle" font-size="9" fill="#000">priority</text>
+<line x1="775" y1="1432" x2="762" y2="1458" stroke="#444" stroke-width="1"/>
+
+<!-- ===== SKILL GAP ANALYSES ===== -->
+<rect x="1140" y="840" width="280" height="100" rx="3" fill="#E91E8C" stroke="#9C0060" stroke-width="2.5"/>
+<text x="1280" y="876" text-anchor="middle" font-size="14" fill="white" font-weight="bold">Skill Gap Analyses</text>
+<text x="1280" y="895" text-anchor="middle" font-size="10" fill="#ffddee">analysis_id | user_id | jobrole_id</text>
+<text x="1280" y="910" text-anchor="middle" font-size="10" fill="#ffddee">analysis_date | match_percentage</text>
+
+<ellipse cx="1070" cy="808" rx="52" ry="18" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="1070" y="806" text-anchor="middle" font-size="9" font-weight="bold" fill="#000">analysis_id</text>
+<text x="1070" y="816" text-anchor="middle" font-size="8" fill="#000">────</text>
+<line x1="1106" y1="816" x2="1152" y2="843" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="1210" cy="793" rx="40" ry="18" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="1210" y="797" text-anchor="middle" font-size="9" fill="#000">user_id</text>
+<line x1="1216" y1="809" x2="1228" y2="840" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="1352" cy="793" rx="52" ry="18" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="1352" y="797" text-anchor="middle" font-size="9" fill="#000">analysis_date</text>
+<line x1="1340" y1="809" x2="1310" y2="840" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="1480" cy="820" rx="68" ry="18" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="1480" y="824" text-anchor="middle" font-size="9" fill="#000">match_percentage</text>
+<line x1="1434" y1="826" x2="1420" y2="855" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="1480" cy="895" rx="52" ry="18" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="1480" y="899" text-anchor="middle" font-size="9" fill="#000">jobrole_id</text>
+<line x1="1434" y1="895" x2="1420" y2="895" stroke="#444" stroke-width="1"/>
+
+<!-- ===== FEEDBACK ===== -->
+<rect x="700" y="1130" width="250" height="90" rx="3" fill="#E91E8C" stroke="#9C0060" stroke-width="2.5"/>
+<text x="825" y="1168" text-anchor="middle" font-size="16" fill="white" font-weight="bold">Feedback</text>
+<text x="825" y="1187" text-anchor="middle" font-size="10" fill="#ffddee">feedback_id | user_id | missingskill_id</text>
+<text x="825" y="1202" text-anchor="middle" font-size="10" fill="#ffddee">rating | message | submitted_at</text>
+
+<ellipse cx="618" cy="1092" rx="52" ry="18" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="618" y="1090" text-anchor="middle" font-size="9" font-weight="bold" fill="#000">feedback_id</text>
+<text x="618" y="1100" text-anchor="middle" font-size="8" fill="#000">────</text>
+<line x1="654" y1="1100" x2="715" y2="1133" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="765" cy="1082" rx="40" ry="18" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="765" y="1086" text-anchor="middle" font-size="9" fill="#000">user_id</text>
+<line x1="774" y1="1098" x2="784" y2="1130" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="895" cy="1083" rx="40" ry="18" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="895" y="1087" text-anchor="middle" font-size="9" fill="#000">rating</text>
+<line x1="884" y1="1098" x2="866" y2="1130" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="1004" cy="1130" rx="45" ry="18" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="1004" y="1134" text-anchor="middle" font-size="9" fill="#000">message</text>
+<line x1="964" y1="1134" x2="950" y2="1162" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="1004" cy="1196" rx="52" ry="18" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="1004" y="1200" text-anchor="middle" font-size="9" fill="#000">submitted_at</text>
+<line x1="958" y1="1192" x2="950" y2="1182" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="618" cy="1178" rx="62" ry="18" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="618" y="1182" text-anchor="middle" font-size="9" fill="#000">missingskill_id</text>
+<line x1="676" y1="1178" x2="700" y2="1172" stroke="#444" stroke-width="1"/>
+
+<!-- ===== JOB ROLE ===== -->
+<rect x="1200" y="1600" width="210" height="90" rx="3" fill="#E91E8C" stroke="#9C0060" stroke-width="2.5"/>
+<text x="1305" y="1638" text-anchor="middle" font-size="16" fill="white" font-weight="bold">Job Role</text>
+<text x="1305" y="1657" text-anchor="middle" font-size="10" fill="#ffddee">jobrole_id | title</text>
+<text x="1305" y="1672" text-anchor="middle" font-size="10" fill="#ffddee">description | industry</text>
+
+<ellipse cx="1133" cy="1565" rx="50" ry="18" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="1133" y="1563" text-anchor="middle" font-size="9" font-weight="bold" fill="#000">jobrole_id</text>
+<text x="1133" y="1573" text-anchor="middle" font-size="8" fill="#000">────</text>
+<line x1="1166" y1="1573" x2="1215" y2="1602" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="1270" cy="1550" rx="30" ry="18" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="1270" y="1554" text-anchor="middle" font-size="9" fill="#000">title</text>
+<line x1="1274" y1="1566" x2="1278" y2="1600" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="1400" cy="1552" rx="52" ry="18" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="1400" y="1556" text-anchor="middle" font-size="9" fill="#000">description</text>
+<line x1="1382" y1="1564" x2="1360" y2="1600" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="1452" cy="1620" rx="42" ry="18" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="1452" y="1624" text-anchor="middle" font-size="9" fill="#000">industry</text>
+<line x1="1416" y1="1624" x2="1410" y2="1648" stroke="#444" stroke-width="1"/>
+
+<!-- ===== JOB REQUIRED SKILLS ===== -->
+<rect x="720" y="1660" width="250" height="90" rx="3" fill="#E91E8C" stroke="#9C0060" stroke-width="2.5"/>
+<text x="845" y="1696" text-anchor="middle" font-size="13" fill="white" font-weight="bold">Job Required Skills</text>
+<text x="845" y="1714" text-anchor="middle" font-size="10" fill="#ffddee">jobskill_id | jobrole_id</text>
+<text x="845" y="1729" text-anchor="middle" font-size="10" fill="#ffddee">skill_id | required_level</text>
+
+<ellipse cx="650" cy="1766" rx="50" ry="18" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="650" y="1764" text-anchor="middle" font-size="9" font-weight="bold" fill="#000">jobskill_id</text>
+<text x="650" y="1774" text-anchor="middle" font-size="8" fill="#000">────</text>
+<line x1="690" y1="1766" x2="728" y2="1750" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="845" cy="1792" rx="45" ry="18" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="845" y="1796" text-anchor="middle" font-size="9" fill="#000">jobrole_id</text>
+<line x1="845" y1="1778" x2="845" y2="1750" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="1010" cy="1770" rx="40" ry="18" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="1010" y="1774" text-anchor="middle" font-size="9" fill="#000">skill_id</text>
+<line x1="984" y1="1764" x2="970" y2="1750" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="1065" cy="1700" rx="58" ry="18" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="1065" y="1704" text-anchor="middle" font-size="9" fill="#000">required_level</text>
+<line x1="1026" y1="1706" x2="970" y2="1718" stroke="#444" stroke-width="1"/>
+
+<!-- ===== PROGRESS TRACKING ===== -->
+<rect x="1680" y="790" width="250" height="100" rx="3" fill="#E91E8C" stroke="#9C0060" stroke-width="2.5"/>
+<text x="1805" y="828" text-anchor="middle" font-size="14" fill="white" font-weight="bold">Progress Tracking</text>
+<text x="1805" y="847" text-anchor="middle" font-size="10" fill="#ffddee">progress_id | user_id | course_id</text>
+<text x="1805" y="862" text-anchor="middle" font-size="10" fill="#ffddee">status | progreasse_percentage</text>
+
+<ellipse cx="1612" cy="753" rx="52" ry="18" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="1612" y="751" text-anchor="middle" font-size="9" font-weight="bold" fill="#000">progress_id</text>
+<text x="1612" y="761" text-anchor="middle" font-size="8" fill="#000">────</text>
+<line x1="1648" y1="761" x2="1690" y2="793" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="1760" cy="738" rx="40" ry="18" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="1760" y="742" text-anchor="middle" font-size="9" fill="#000">user_id</text>
+<line x1="1766" y1="754" x2="1770" y2="790" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="1888" cy="746" rx="45" ry="18" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="1888" y="750" text-anchor="middle" font-size="9" fill="#000">course_id</text>
+<line x1="1870" y1="758" x2="1856" y2="790" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="1988" cy="800" rx="38" ry="18" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="1988" y="804" text-anchor="middle" font-size="9" fill="#000">status</text>
+<line x1="1954" y1="804" x2="1930" y2="828" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="2010" cy="866" rx="80" ry="18" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="2010" y="870" text-anchor="middle" font-size="9" fill="#000">progreasse_percentage</text>
+<line x1="1950" y1="862" x2="1930" y2="862" stroke="#444" stroke-width="1"/>
+
+<!-- ===== RECOMMENDATION ===== -->
+<rect x="1660" y="340" width="280" height="100" rx="3" fill="#E91E8C" stroke="#9C0060" stroke-width="2.5"/>
+<text x="1800" y="378" text-anchor="middle" font-size="15" fill="white" font-weight="bold">Recommendation</text>
+<text x="1800" y="397" text-anchor="middle" font-size="10" fill="#ffddee">recommendation_id | user_id</text>
+<text x="1800" y="412" text-anchor="middle" font-size="10" fill="#ffddee">analysis_id | generated_id | created_at</text>
+
+<ellipse cx="1588" cy="296" rx="80" ry="18" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="1588" y="294" text-anchor="middle" font-size="9" font-weight="bold" fill="#000">recommendation_id</text>
+<text x="1588" y="304" text-anchor="middle" font-size="8" fill="#000">────</text>
+<line x1="1636" y1="304" x2="1673" y2="342" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="1770" cy="282" rx="40" ry="18" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="1770" y="286" text-anchor="middle" font-size="9" fill="#000">user_id</text>
+<line x1="1778" y1="298" x2="1786" y2="340" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="1900" cy="288" rx="52" ry="18" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="1900" y="292" text-anchor="middle" font-size="9" fill="#000">analysis_id</text>
+<line x1="1882" y1="300" x2="1860" y2="342" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="1990" cy="354" rx="52" ry="18" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="1990" y="358" text-anchor="middle" font-size="9" fill="#000">generated_id</text>
+<line x1="1950" y1="358" x2="1940" y2="376" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="1990" cy="420" rx="47" ry="18" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="1990" y="424" text-anchor="middle" font-size="9" fill="#000">created_at</text>
+<line x1="1950" y1="416" x2="1940" y2="410" stroke="#444" stroke-width="1"/>
+
+<!-- ===== RECOMMENDATION COURSE ===== -->
+<rect x="1980" y="558" width="260" height="82" rx="3" fill="#E91E8C" stroke="#9C0060" stroke-width="2.5"/>
+<text x="2110" y="590" text-anchor="middle" font-size="13" fill="white" font-weight="bold">recommendation</text>
+<text x="2110" y="607" text-anchor="middle" font-size="13" fill="white" font-weight="bold">course</text>
+<text x="2110" y="628" text-anchor="middle" font-size="10" fill="#ffddee">recommendationcourse_id | course_id</text>
+
+<ellipse cx="1908" cy="526" rx="80" ry="18" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="1908" y="524" text-anchor="middle" font-size="8" font-weight="bold" fill="#000">recommendationcourse_id</text>
+<text x="1908" y="534" text-anchor="middle" font-size="8" fill="#000">────</text>
+<line x1="1966" y1="534" x2="1996" y2="560" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="2110" cy="514" rx="80" ry="18" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="2110" y="518" text-anchor="middle" font-size="9" fill="#000">recommendation_id</text>
+<line x1="2110" y1="530" x2="2110" y2="558" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="2320" cy="558" rx="45" ry="18" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="2320" y="562" text-anchor="middle" font-size="9" fill="#000">course_id</text>
+<line x1="2284" y1="562" x2="2240" y2="600" stroke="#444" stroke-width="1"/>
+
+<!-- ===== COURSE ===== -->
+<rect x="1980" y="1510" width="240" height="90" rx="3" fill="#E91E8C" stroke="#9C0060" stroke-width="2.5"/>
+<text x="2100" y="1548" text-anchor="middle" font-size="18" fill="white" font-weight="bold">Course</text>
+<text x="2100" y="1568" text-anchor="middle" font-size="10" fill="#ffddee">course_id | title | difficulty</text>
+<text x="2100" y="1583" text-anchor="middle" font-size="10" fill="#ffddee">url | provider</text>
+
+<ellipse cx="1900" cy="1476" rx="45" ry="18" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="1900" y="1474" text-anchor="middle" font-size="9" font-weight="bold" fill="#000">course_id</text>
+<text x="1900" y="1484" text-anchor="middle" font-size="8" fill="#000">────</text>
+<line x1="1930" y1="1484" x2="1992" y2="1512" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="2060" cy="1460" rx="30" ry="18" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="2060" y="1464" text-anchor="middle" font-size="9" fill="#000">title</text>
+<line x1="2064" y1="1476" x2="2072" y2="1510" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="2186" cy="1465" rx="47" ry="18" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="2186" y="1469" text-anchor="middle" font-size="9" fill="#000">difficulty</text>
+<line x1="2172" y1="1478" x2="2152" y2="1510" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="2280" cy="1510" rx="47" ry="18" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="2280" y="1514" text-anchor="middle" font-size="9" fill="#000">provider</text>
+<line x1="2248" y1="1512" x2="2220" y2="1540" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="2280" cy="1570" rx="28" ry="18" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="2280" y="1574" text-anchor="middle" font-size="9" fill="#000">url</text>
+<line x1="2258" y1="1562" x2="2220" y2="1555" stroke="#444" stroke-width="1"/>
+
+<text x="1980" y="1680" text-anchor="middle" font-size="12" fill="#c00" font-weight="bold">N</text>
+<text x="2100" y="1500" text-anchor="middle" font-size="12" fill="#c00" font-weight="bold">1</text>
+
+<!-- ===== JOB READINESS ===== -->
+<rect x="490" y="210" width="260" height="100" rx="3" fill="#E91E8C" stroke="#9C0060" stroke-width="2.5"/>
+<text x="620" y="248" text-anchor="middle" font-size="15" fill="white" font-weight="bold">Job Readiness</text>
+<text x="620" y="267" text-anchor="middle" font-size="10" fill="#ffddee">readiness_id | user_id | target_role</text>
+<text x="620" y="282" text-anchor="middle" font-size="10" fill="#ffddee">readiness_score | assessment_average</text>
+<text x="620" y="297" text-anchor="middle" font-size="10" fill="#ffddee">is_job_ready | evaluated_at</text>
+
+<ellipse cx="400" cy="166" rx="55" ry="18" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="400" y="164" text-anchor="middle" font-size="9" font-weight="bold" fill="#000">readiness_id</text>
+<text x="400" y="174" text-anchor="middle" font-size="8" fill="#000">────</text>
+<line x1="438" y1="174" x2="508" y2="213" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="528" cy="148" rx="40" ry="18" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="528" y="152" text-anchor="middle" font-size="9" fill="#000">user_id</text>
+<line x1="534" y1="164" x2="546" y2="210" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="650" cy="138" rx="50" ry="18" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="650" y="142" text-anchor="middle" font-size="9" fill="#000">target_role</text>
+<line x1="646" y1="154" x2="634" y2="210" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="785" cy="150" rx="66" ry="18" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="785" y="154" text-anchor="middle" font-size="9" fill="#000">readiness_score</text>
+<line x1="762" y1="162" x2="730" y2="210" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="828" cy="225" rx="78" ry="18" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="828" y="229" text-anchor="middle" font-size="9" fill="#000">assessment_average</text>
+<line x1="762" y1="228" x2="750" y2="244" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="816" cy="284" rx="52" ry="18" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="816" y="288" text-anchor="middle" font-size="9" fill="#000">is_job_ready</text>
+<line x1="765" y1="284" x2="750" y2="275" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="785" cy="338" rx="52" ry="18" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="785" y="342" text-anchor="middle" font-size="9" fill="#000">evaluated_at</text>
+<line x1="750" y1="334" x2="738" y2="310" stroke="#444" stroke-width="1"/>
+
+<!-- ===== EMPLOYER INTRODUCTION ===== -->
+<rect x="1300" y="306" width="300" height="110" rx="3" fill="#E91E8C" stroke="#9C0060" stroke-width="2.5"/>
+<text x="1450" y="340" text-anchor="middle" font-size="13" fill="white" font-weight="bold">Employer Introduction</text>
+<text x="1450" y="358" text-anchor="middle" font-size="10" fill="#ffddee">intro_id | cert_id | jobrole_id</text>
+<text x="1450" y="373" text-anchor="middle" font-size="10" fill="#ffddee">company_co | sent_at | applied_via</text>
+<text x="1450" y="388" text-anchor="middle" font-size="10" fill="#ffddee">match_score | status</text>
+
+<ellipse cx="1256" cy="264" rx="38" ry="17" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="1256" y="262" text-anchor="middle" font-size="9" font-weight="bold" fill="#000">intro_id</text>
+<text x="1256" y="272" text-anchor="middle" font-size="8" fill="#000">────</text>
+<line x1="1278" y1="272" x2="1316" y2="310" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="1368" cy="250" rx="36" ry="17" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="1368" y="254" text-anchor="middle" font-size="9" fill="#000">cert_id</text>
+<line x1="1372" y1="265" x2="1385" y2="306" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="1480" cy="244" rx="50" ry="17" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="1480" y="248" text-anchor="middle" font-size="9" fill="#000">jobrole_id</text>
+<line x1="1474" y1="260" x2="1458" y2="306" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="1600" cy="254" rx="52" ry="17" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="1600" y="258" text-anchor="middle" font-size="9" fill="#000">company_co</text>
+<line x1="1572" y1="264" x2="1548" y2="308" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="1222" cy="345" rx="40" ry="17" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="1222" y="349" text-anchor="middle" font-size="9" fill="#000">sent_at</text>
+<line x1="1256" y1="345" x2="1300" y2="350" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="1222" cy="398" rx="50" ry="17" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="1222" y="402" text-anchor="middle" font-size="9" fill="#000">applied_via</text>
+<line x1="1264" y1="394" x2="1302" y2="378" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="1646" cy="338" rx="52" ry="17" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="1646" y="342" text-anchor="middle" font-size="9" fill="#000">match_score</text>
+<line x1="1600" y1="342" x2="1600" y2="360" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="1646" cy="400" rx="38" ry="17" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="1646" y="404" text-anchor="middle" font-size="9" fill="#000">status</text>
+<line x1="1612" y1="398" x2="1600" y2="390" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="1450" cy="450" rx="40" ry="17" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="1450" y="454" text-anchor="middle" font-size="9" fill="#000">user_id</text>
+<line x1="1450" y1="438" x2="1450" y2="416" stroke="#444" stroke-width="1"/>
+
+<!-- ===== CERTIFICATE ===== -->
+<rect x="1100" y="90" width="250" height="90" rx="3" fill="#E91E8C" stroke="#9C0060" stroke-width="2.5"/>
+<text x="1225" y="128" text-anchor="middle" font-size="16" fill="white" font-weight="bold">Certificate</text>
+<text x="1225" y="147" text-anchor="middle" font-size="10" fill="#ffddee">cert_id | certificate_id | user_id</text>
+<text x="1225" y="162" text-anchor="middle" font-size="10" fill="#ffddee">issue_date | pdf_url</text>
+
+<ellipse cx="1038" cy="58" rx="38" ry="17" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="1038" y="56" text-anchor="middle" font-size="9" font-weight="bold" fill="#000">cert_id</text>
+<text x="1038" y="66" text-anchor="middle" font-size="8" fill="#000">────</text>
+<line x1="1064" y1="66" x2="1115" y2="93" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="1168" cy="45" rx="58" ry="17" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="1168" y="49" text-anchor="middle" font-size="9" fill="#000">certificate_id</text>
+<line x1="1176" y1="60" x2="1192" y2="90" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="1298" cy="46" rx="40" ry="17" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="1298" y="50" text-anchor="middle" font-size="9" fill="#000">user_id</text>
+<line x1="1292" y1="62" x2="1270" y2="90" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="1400" cy="78" rx="47" ry="17" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="1400" y="82" text-anchor="middle" font-size="9" fill="#000">issue_date</text>
+<line x1="1372" y1="84" x2="1348" y2="92" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="1400" cy="136" rx="38" ry="17" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="1400" y="140" text-anchor="middle" font-size="9" fill="#000">pdf_url</text>
+<line x1="1366" y1="136" x2="1350" y2="142" stroke="#444" stroke-width="1"/>
+
+<!-- ===== AUDIT LOG ===== -->
+<rect x="2200" y="248" width="230" height="100" rx="3" fill="#E91E8C" stroke="#9C0060" stroke-width="2.5"/>
+<text x="2315" y="286" text-anchor="middle" font-size="16" fill="white" font-weight="bold">Audit Log</text>
+<text x="2315" y="305" text-anchor="middle" font-size="10" fill="#ffddee">log_id | user_id | event_type</text>
+<text x="2315" y="320" text-anchor="middle" font-size="10" fill="#ffddee">ip_address | status | timestamp</text>
+
+<ellipse cx="2140" cy="210" rx="34" ry="17" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="2140" y="208" text-anchor="middle" font-size="9" font-weight="bold" fill="#000">log_id</text>
+<text x="2140" y="218" text-anchor="middle" font-size="8" fill="#000">────</text>
+<line x1="1162" y1="218" x2="2210" y2="254" stroke="#444" stroke-width="0"/>
+<line x1="2158" y1="218" x2="2214" y2="252" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="2270" cy="193" rx="40" ry="17" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="2270" y="197" text-anchor="middle" font-size="9" fill="#000">user_id</text>
+<line x1="2278" y1="208" x2="2286" y2="248" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="2400" cy="197" rx="52" ry="17" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="2400" y="201" text-anchor="middle" font-size="9" fill="#000">event_type</text>
+<line x1="2382" y1="208" x2="2362" y2="250" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="2490" cy="254" rx="52" ry="17" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="2490" y="258" text-anchor="middle" font-size="9" fill="#000">ip_address</text>
+<line x1="2448" y1="258" x2="2430" y2="276" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="2490" cy="316" rx="47" ry="17" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="2490" y="320" text-anchor="middle" font-size="9" fill="#000">timestamp</text>
+<line x1="2448" y1="316" x2="2430" y2="316" stroke="#444" stroke-width="1"/>
+
+<ellipse cx="2315" cy="390" rx="38" ry="17" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="2315" y="394" text-anchor="middle" font-size="9" fill="#000">status</text>
+<line x1="2315" y1="376" x2="2315" y2="348" stroke="#444" stroke-width="1"/>
+
+<!-- ===========================================================
+     TITLE BLOCK
+=========================================================== -->
+<rect x="20" y="1860" width="360" height="98" rx="8" fill="#1a1a2e" stroke="#E91E8C" stroke-width="2.5"/>
+<text x="200" y="1895" text-anchor="middle" font-size="20" fill="#ff69b4" font-weight="bold">SkillNova</text>
+<text x="200" y="1916" text-anchor="middle" font-size="13" fill="white">Entity–Relationship Diagram</text>
+<text x="200" y="1934" text-anchor="middle" font-size="10" fill="#aaa">Chen Notation  •  17 Entities</text>
+<text x="200" y="1950" text-anchor="middle" font-size="10" fill="#888">Scroll / Drag / Zoom to navigate</text>
+
+<!-- LEGEND -->
+<rect x="410" y="1868" width="540" height="82" rx="6" fill="#f5f5f5" stroke="#ccc" stroke-width="1.5"/>
+<text x="680" y="1890" text-anchor="middle" font-size="13" fill="#333" font-weight="bold">Legend</text>
+<rect x="430" y="1902" width="65" height="24" rx="2" fill="#E91E8C"/>
+<text x="462" y="1917" text-anchor="middle" font-size="10" fill="white" font-weight="bold">Entity</text>
+<ellipse cx="556" cy="1914" rx="36" ry="15" fill="#32CD32" stroke="#1a7a28" stroke-width="1.5"/>
+<text x="556" y="1918" text-anchor="middle" font-size="9" fill="#111">Attribute</text>
+<polygon points="634,1927 660,1905 686,1927 660,1949" fill="#FFD700" stroke="#b8960c" stroke-width="1.5"/>
+<text x="660" y="1931" text-anchor="middle" font-size="9" fill="#333">Rel</text>
+<text x="720" y="1910" font-size="12" fill="#c00" font-weight="bold">1, M, N</text>
+<text x="720" y="1926" font-size="9" fill="#666">Cardinality</text>
+<text x="430" y="1944" font-size="9" fill="#888">PK = bold + underline  •  Original diagram faithfully reproduced</text>
+
+</svg>
+</div>
+</div>
+
+<script>
+let sc = 0.55, tx = 0, ty = 0;
+let drag = false, lx, ly;
+const wrap = document.getElementById('wrap');
+const stage = document.getElementById('stage');
+
+function apply() {
+  stage.style.transform = `translate(${tx}px,${ty}px) scale(${sc})`;
+}
+function zd(d) { sc = Math.min(Math.max(sc + d, 0.15), 4); apply(); }
+function fit() {
+  sc = Math.min(wrap.clientWidth / 2600, (wrap.clientHeight) / 1980) * 0.95;
+  tx = 0; ty = 0; apply();
+}
+function rst() { sc = 0.55; tx = 0; ty = 0; apply(); }
+
+wrap.addEventListener('wheel', e => { e.preventDefault(); zd(e.deltaY < 0 ? 0.08 : -0.08); }, { passive: false });
+wrap.addEventListener('mousedown', e => { drag = true; lx = e.clientX - tx; ly = e.clientY - ty; });
+wrap.addEventListener('mousemove', e => { if (!drag) return; tx = e.clientX - lx; ty = e.clientY - ly; apply(); });
+wrap.addEventListener('mouseup', () => drag = false);
+wrap.addEventListener('mouseleave', () => drag = false);
+
+fit();
+</script>
+</body>
+</html>

@@ -65,7 +65,7 @@ export default function ApplicationDetailsModal({ isOpen, onClose, application }
               )}
               <span className="flex items-center gap-1 text-primary-600 font-medium">
                 <Sparkles size={13} />
-                Mode: {application.appliedVia === 'auto' ? 'Auto-Dispatched on Score Match' : 'Direct Application with CV'}
+                Mode: {application.appliedVia === 'auto' ? 'Applied Automatically by System (CV & Cover Letter)' : 'Direct Application with CV'}
               </span>
             </div>
           </div>

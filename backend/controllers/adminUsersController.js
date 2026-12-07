@@ -285,6 +285,14 @@ export const issueUserCertificate = async (req, res) => {
       }
     }
 
+    // Automatically apply to top 3 matching jobs once certified
+    try {
+      const { findAndIntroduceCandidate } = await import("../services/employerIntroService.js");
+      await findAndIntroduceCandidate(user.uid);
+    } catch (autoErr) {
+      console.warn("Auto-apply after admin certificate issue skipped:", autoErr.message);
+    }
+
     res.json({
       success: true,
       message: `Certificate ${cert.certificateId} successfully issued to ${user.name}! Notification delivered to their messages.`,

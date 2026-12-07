@@ -3,7 +3,20 @@ import { LibraryTest } from "../models/LibraryTest.js";
 import { AI_MODEL } from "../modelConfig.js";
 import { getAI, getDeduplicationKey, generateFallbackTests } from "../utils/aiHelper.js";
 import { evaluateJobReadiness } from "../services/jobReadinessService.js";
-import { findAndIntroduceCandidate } from "../services/employerIntroService.js";
+import { ensureReadyCertificateAndAutoApply } from "../services/employerIntroService.js";
+
+const triggerReadinessAfterTest = (userId) => {
+  (async () => {
+    try {
+      const readiness = await evaluateJobReadiness(userId);
+      if (readiness?.isJobReady) {
+        await ensureReadyCertificateAndAutoApply(userId, readiness);
+      }
+    } catch (evalErr) {
+      console.warn("Async readiness evaluation error after test:", evalErr.message);
+    }
+  })();
+};
 
 // Fetch User Skill Tests
 export const getUserSkillTests = async (req, res) => {
@@ -223,16 +236,7 @@ export const completeLibraryTest = async (req, res) => {
 
     // If test is passed, asynchronously update job readiness and auto-apply if configured
     if (isCompleted) {
-      (async () => {
-        try {
-          const readiness = await evaluateJobReadiness(req.user.uid);
-          if (readiness?.isJobReady) {
-            await findAndIntroduceCandidate(req.user.uid);
-          }
-        } catch (evalErr) {
-          console.warn("Async readiness evaluation error after test:", evalErr.message);
-        }
-      })();
+      triggerReadinessAfterTest(req.user.uid);
     }
     res.json(test);
   } catch (error) {
@@ -286,16 +290,7 @@ export const submitSkillTest = async (req, res) => {
 
     // If test is passed, asynchronously update job readiness and auto-apply if configured
     if (isCompleted) {
-      (async () => {
-        try {
-          const readiness = await evaluateJobReadiness(req.user.uid);
-          if (readiness?.isJobReady) {
-            await findAndIntroduceCandidate(req.user.uid);
-          }
-        } catch (evalErr) {
-          console.warn("Async readiness evaluation error after test:", evalErr.message);
-        }
-      })();
+      triggerReadinessAfterTest(req.user.uid);
     }
 
     res.json({
@@ -371,16 +366,7 @@ export const recordSkillTest = async (req, res) => {
 
     // If test is passed, asynchronously update job readiness and auto-apply if configured
     if (isCompleted) {
-      (async () => {
-        try {
-          const readiness = await evaluateJobReadiness(req.user.uid);
-          if (readiness?.isJobReady) {
-            await findAndIntroduceCandidate(req.user.uid);
-          }
-        } catch (evalErr) {
-          console.warn("Async readiness evaluation error after test:", evalErr.message);
-        }
-      })();
+      triggerReadinessAfterTest(req.user.uid);
     }
 
     res.json({

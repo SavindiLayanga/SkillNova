@@ -7,6 +7,7 @@ import FormField from "../components/ui/FormField.jsx";
 import PageHeader from "../components/ui/PageHeader.jsx";
 import Loader from "../components/ui/Loader.jsx";
 import useAuth from "../hooks/useAuth.js";
+import { useAlert } from "../context/AlertContext.jsx";
 
 const preferenceGroups = [
   {
@@ -56,6 +57,7 @@ const privacyItems = [
 
 export default function Settings() {
   const { user, getToken } = useAuth();
+  const { showSuccess, showError, showInfo, showWarning } = useAlert();
   const [settings, setSettings] = useState(null);
   const [loading, setLoading] = useState(true);
   const [toast, setToast] = useState({ message: "", type: "" }); // type: "success" | "error"
@@ -109,7 +111,12 @@ export default function Settings() {
 
   const showToast = (message, type) => {
     setToast({ message, type });
-    setTimeout(() => setToast({ message: "", type: "" }), 1500);
+    setTimeout(() => setToast({ message: "", type: "" }), 10000);
+    // Also trigger global alert
+    if (type === "success") showSuccess(message);
+    else if (type === "error") showError(message);
+    else if (type === "info") showInfo(message);
+    else showInfo(message);
   };
 
   const handleToggle = async (key, currentValue) => {

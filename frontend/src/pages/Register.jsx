@@ -4,15 +4,19 @@ import Button from "../components/ui/Button.jsx";
 import Card from "../components/ui/Card.jsx";
 import FormField from "../components/ui/FormField.jsx";
 import useAuth from "../hooks/useAuth.js";
+import { useAlert } from "../context/AlertContext.jsx";
 
 export default function Register() {
   const { signup } = useAuth();
+  const { showSuccess, showError } = useAlert();
   const navigate = useNavigate();
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
   async function handleSubmit(event) {
     event.preventDefault();
     setError("");
+    setLoading(true);
 
     const formData = new FormData(event.currentTarget);
 
@@ -24,9 +28,13 @@ export default function Register() {
         password: formData.get("password"),
         targetRole: formData.get("targetRole"),
       });
+      showSuccess("Account created successfully! Welcome to SkillNova.");
       navigate("/dashboard", { replace: true });
     } catch (submitError) {
       setError(submitError.message);
+      showError(submitError.message);
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -76,8 +84,8 @@ export default function Register() {
             {error}
           </p>
         ) : null}
-        <Button className="sm:col-span-2" size="lg" type="submit">
-          Create account
+        <Button className="sm:col-span-2" size="lg" type="submit" disabled={loading}>
+          {loading ? "Creating account..." : "Create account"}
         </Button>
       </form>
       <p className="mt-6 text-center text-sm text-ink-500">
